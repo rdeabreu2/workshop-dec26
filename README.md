@@ -10,7 +10,7 @@ Check installed routes:
 cilium bgp routes -n cilium
 ```
 ```
-oc exec -it ds/cilium -n kube-system -- cilium-dbg shell -- bgp/routes loc ipv4 unicast
+oc exec -it ds/cilium -n cilium -- cilium-dbg shell -- bgp/routes loc ipv4 unicast
 ```
 
 Check advertised routes
@@ -19,13 +19,13 @@ Check advertised routes
 cilium bgp routes advertised -n cilium
 ```
 ```
-oc exec -it ds/cilium -n kube-system -- cilium-dbg shell -- bgp/routes out ipv4 unicast
+oc exec -it ds/cilium -n cilium -- cilium-dbg shell -- bgp/routes out ipv4 unicast
 ```
 
 Check received routes
 
 ```
-oc exec -it ds/cilium -n kube-system -- cilium-dbg shell -- bgp/routes in ipv4 unicast
+oc exec -it ds/cilium -n cilium -- cilium-dbg shell -- bgp/routes in ipv4 unicast
 ```
 
 ### Define how YAML files should be updated to advertise Egress IP addresses
