@@ -1,7 +1,5 @@
 # Workshop-Dec26
 
-Test
-
 ## BGP
 
 ### Verify POD network advertisement
@@ -28,6 +26,12 @@ Check received routes
 
 ```
 oc exec -it ds/cilium -n cilium -- cilium-dbg shell -- bgp/routes in ipv4 unicast
+```
+
+Check import policy
+
+```
+oc -n cilium exec ds/cilium -- cilium-dbg bgp route-policies
 ```
 
 ### Define how YAML files should be updated to advertise Egress IP addresses
