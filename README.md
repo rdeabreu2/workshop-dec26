@@ -182,7 +182,7 @@ https://docs.isovalent.com/iep/latest/ilb/install/openshift.html
 <br/>
 
 > [!NOTE]
-> Use service.cilium.io/node: "t1-t2" for the nodeSelector label instead of what it is shown in the docs
+> Use `service.cilium.io/node: "t1-t2"` for the nodeSelector label instead of what it is shown in the docs
 
 Edit the ingresscontroller to restric it to one of the nodes (otherwise envoy will clash when trying to listen in the same ports). Then label the node accordingly
 
@@ -194,6 +194,9 @@ oc get ingresscontroller -n openshift-ingress-operator default
       nodeSelector:
         matchLabels:
           ingress: restricted
+```
+```
+oc label node <ingress-node> ingress=restricted
 ```
 
 Label the two other nodes accordingly:
