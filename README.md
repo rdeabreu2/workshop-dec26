@@ -181,6 +181,27 @@ Enable ILB values in ciliumconfig file, and label nodes accordingly  as describe
 https://docs.isovalent.com/iep/latest/ilb/install/openshift.html
 <br/>
 
+> [!NOTE]
+> Use service.cilium.io/node: "t1-t2" for the nodeSelector label instead of what it is shown in the docs
+
+Edit the ingresscontroller to restric it to one of the nodes (otherwise envoy will clash when trying to listen in the same ports). Then label the node accordingly
+
+```
+oc get ingresscontroller -n openshift-ingress-operator default
+```
+```
+    nodePlacement:
+      nodeSelector:
+        matchLabels:
+          ingress: restricted
+```
+
+Label the two other nodes accordingly:
+
+```
+oc label node <node-name> service.cilium.io/node=t1-t2
+```
+
 ```
 kubectl create -f - <<EOF
 apiVersion: cilium.io/v2
@@ -191,47 +212,47 @@ metadata:
     bgp: advertise
 spec:
   blocks:
-  - cidr: 10.37.37.0/24
+  - cidr: 10.0.37.0/24
 
 ---
 apiVersion: isovalent.com/v1alpha1
 kind: LBVIP
 metadata:
-  name: vip-example
-  namespace: default
+  name: cilium
+  namespace: hubble-timescape
 spec:
-  ipv4Request: 10.37.37.1
+  ipv4Request: 10.0.37.1
 
 ---
 
 apiVersion: isovalent.com/v1alpha1
 kind: LBService
 metadata:
-  name: example-lb
-  namespace: default
+  name: timescape
+  namespace: hubble-timescape
 spec:
   applications:
     tcpProxy:
       routes:
       - backendRef:
-          name: productpage
-  port: 8000
+          name: timescape
+  port: 80
   vipRef:
-    name: vip-example
+    name: cilium
 
 ---
 
 apiVersion: isovalent.com/v1alpha1
 kind: LBBackendPool
 metadata:
-  name: productpage
-  namespace: default
+  name: timescape
+  namespace: hubble-timescape
 spec:
   backendType: K8sService
   backends:
   - k8sServiceRef:
-      name: productpage
-    port: 9080
+      name: hubble-timescape-ui
+    port: 80
   healthCheck:
     healthyThreshold: 2
     intervalSeconds: 10
@@ -283,3 +304,38 @@ Check ILB status:
 ```
 cilium lb status -n kube-system -n cilium
 ```
+
+## Telemetry and monitoring
+
+Follow procedure detailed at:
+<br/>
+https://docs.isovalent.com/iep/latest/timescape/installations/install-hubble-timescape-on-openshift.html
+<br/>
+
+For the Timescape resource, there is a lite installation example below:
+
+```
+apiVersion: isovalent.com/v1alpha1
+kind: TimescapeConfig
+metadata:
+  name: timescapeconfig
+spec:
+  namespace: hubble-timescape
+  timescape:
+    lite:
+      enabled: true
+      resources:
+        requests:
+          cpu: 300m
+          memory: 256Mi
+      clickhouse:
+        resources:
+          requests:
+            cpu: 700m
+            memory: 8Gi
+```
+
+Configure Cilium for Stream API Export:
+<br/>
+https://docs.isovalent.com/iep/latest/operations-guide/features/event-export/timescape.html#configure-cilium-for-stream-api-export
+<br/>
